@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Eleven — API Tester</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #E8192C;
+      --black: #0A0A0A;
+      --white: #F5F4F0;
+      --grey: #1A1A1A;
+      --mid: #2E2E2E;
+      --muted: #6B6B6B;
+      --success: #00C96B;
+      --mono: 'DM Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* Grid noise texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-bars {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+    }
+
+    .logo-bars span {
+      display: block;
+      width: 7px;
+      background: var(--red);
+      border-radius: 1px;
+    }
+    .logo-bars span:nth-child(1) { height: 12px; }
+    .logo-bars span:nth-child(2) { height: 18px; }
+    .logo-bars span:nth-child(3) { height: 24px; }
+
+    .logo-text {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .header-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--mid);
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      align-items: start;
+    }
+
+    /* LEFT: intro */
+    .intro {
+      padding-right: 4rem;
+      padding-top: 2rem;
+    }
+
+    .task-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .task-label::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .intro p {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .endpoint-info {
+      background: var(--grey);
+      border: 1px solid var(--mid);
+      border-left: 3px solid var(--red);
+      padding: 1.2rem 1.4rem;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 2rem;
+    }
+
+    .endpoint-info .method {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .endpoint-info .path {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--white);
+    }
+
+    .logic-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .step-arrow {
+      color: var(--red);
+      font-size: 0.8rem;
+    }
+
+    /* RIGHT: form */
+    .form-panel {
+      background: var(--grey);
+      border: 1px solid var(--mid);
+      border-radius: 8px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+
+    .form-title {
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input {
+      width: 100%;
+      background: var(--black);
+      border: 1px solid var(--mid);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--red);
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .submit-btn:hover { opacity: 0.88; }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Spinner */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESULT ── */
+    .result-box {
+      margin-top: 1.8rem;
+      border-top: 1px solid var(--mid);
+      padding-top: 1.5rem;
+      display: none;
+    }
+
+    .result-box.visible { display: block; }
+
+    .result-status {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .status-dot.success { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.error { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .result-status.success { color: var(--success); }
+    .result-status.error { color: var(--red); }
+
+    .result-pre {
+      background: var(--black);
+      border: 1px solid var(--mid);
+      border-radius: 4px;
+      padding: 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--white);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 1.5rem 3rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+      .intro { padding-right: 0; margin-bottom: 2rem; }
+      header { padding: 1.5rem; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-bars">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="logo-text">One Eleven</div>
+    </div>
+    <div class="header-tag">Developer Task — API Tester</div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="task-label">Submission Tool</div>
+      <h1>Sort &amp; <em>Submit</em><br/>Your Endpoint</h1>
+      <p>
+        Enter your deployed API endpoint URL and email address below to submit to One Eleven's validation service. The tester will call your endpoint and display the result.
+      </p>
+
+      <div class="endpoint-info">
+        <div class="method">POST</div>
+        <div class="path">/sort-string</div>
+      </div>
+
+      <div class="logic-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <span>Receive <code>{ data: "string" }</code></span>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--red)">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <span>Split into character array</span>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--red)">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <span>Sort alphabetically</span>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:var(--red)">→</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <span>Return <code>{ word: ["a","e","e",...] }</code></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-panel">
+      <div class="form-title">// Validation Form</div>
+
+      <div class="field">
+        <label>Your Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com" />
+      </div>
+
+      <div class="field">
+        <label>Your API Endpoint URL</label>
+        <input type="url" id="apiUrl" placeholder="https://your-api.vercel.app/sort-string" />
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="runTest()">
+        Run Validation Test
+      </button>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-status" id="resultStatus">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText"></span>
+        </div>
+        <pre class="result-pre" id="resultPre"></pre>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>One Eleven — Developer Task</span>
+    <span>POST /sort-string → { word: [] }</span>
+  </footer>
+
+</div>
+
+<script>
+async function runTest() {
+  const email = document.getElementById('email').value.trim();
+  const apiUrl = document.getElementById('apiUrl').value.trim();
+  const btn = document.getElementById('submitBtn');
+  const resultBox = document.getElementById('resultBox');
+  const resultPre = document.getElementById('resultPre');
+  const resultStatus = document.getElementById('resultStatus');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  if (!email || !apiUrl) {
+    alert('Please fill in both fields.');
+    return;
+  }
+
+  // Loading state
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Running...';
+  resultBox.classList.remove('visible');
+
+  try {
+    const validationUrl = `https://yhxzjyykdsfkdrmdxgho.supabase.co/functions/v1/application-task?url=${encodeURIComponent(apiUrl)}&email=${encodeURIComponent(email)}`;
+
+    const res = await fetch(validationUrl);
+    const text = await res.text();
+
+    let formatted;
+    try {
+      formatted = JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      formatted = text;
+    }
+
+    const isSuccess = res.ok;
+    resultStatus.className = `result-status ${isSuccess ? 'success' : 'error'}`;
+    statusDot.className = `status-dot ${isSuccess ? 'success' : 'error'}`;
+    statusText.textContent = isSuccess ? `HTTP ${res.status} — Validation complete` : `HTTP ${res.status} — Check your endpoint`;
+    resultPre.textContent = formatted;
+    resultBox.classList.add('visible');
+  } catch (err) {
+    resultStatus.className = 'result-status error';
+    statusDot.className = 'status-dot error';
+    statusText.textContent = 'Network error';
+    resultPre.textContent = err.message;
+    resultBox.classList.add('visible');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Run Validation Test';
+  }
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') runTest();
+});
+</script>
+</body>
+</html>
